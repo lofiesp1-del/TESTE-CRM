@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM — Pipeline de Vendas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6F3;
+  --surface:#FFFFFF;
+  --surface2:#F0EEE9;
+  --border:#E2DED7;
+  --border2:#C8C3BA;
+  --text:#1A1916;
+  --text2:#6B6760;
+  --text3:#A09C96;
+  --accent:#2A6FFF;
+  --accent-bg:#EBF1FF;
+  --accent-text:#1A4DB3;
+  --hot-bg:#FFF0EB;--hot-text:#B34015;
+  --warm-bg:#FEF6E4;--warm-text:#8A5800;
+  --cold-bg:#EBF1FF;--cold-text:#1A4DB3;
+  --radius:10px;--radius-lg:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:1280px;margin:0 auto;padding:28px 24px}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:var(--text);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.header-right{display:flex;gap:10px;align-items:center}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--text3);stroke-width:2;fill:none;pointer-events:none}
+#search{font-family:'DM Sans',sans-serif;font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:7px 12px 7px 32px;width:200px;color:var(--text);outline:none;transition:border .15s}
+#search:focus{border-color:var(--border2)}
+#search::placeholder{color:var(--text3)}
+.btn-new{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;background:var(--text);color:#fff;border:none;border-radius:var(--radius);padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .15s}
+.btn-new:hover{opacity:.85}
+.btn-new svg{width:14px;height:14px;stroke:#fff;stroke-width:2.5;fill:none}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.stat-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.stat-val{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.03em;font-family:'DM Mono',monospace}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
+.col{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px;min-height:340px;transition:border .15s,background .15s}
+.col.drag-over{border-color:var(--accent);background:#EBF1FF22}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.col-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em}
+.col-count{font-size:11px;font-family:'DM Mono',monospace;background:var(--border);color:var(--text2);border-radius:99px;padding:2px 8px}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:8px;cursor:grab;transition:box-shadow .15s,transform .1s,opacity .15s}
+.card:hover{box-shadow:0 2px 12px rgba(0,0,0,.08);transform:translateY(-1px)}
+.card:active{opacity:.7;transform:none;cursor:grabbing}
+.card-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.card-company{font-size:12px;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.card-company svg{width:12px;height:12px;stroke:var(--text3);stroke-width:2;fill:none;flex-shrink:0}
+.card-footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card-value{font-size:12px;font-weight:600;color:var(--accent);font-family:'DM Mono',monospace}
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag-hot{background:var(--hot-bg);color:var(--hot-text)}
+.tag-warm{background:var(--warm-bg);color:var(--warm-text)}
+.tag-cold{background:var(--cold-bg);color:var(--cold-text)}
+.card-date{font-size:11px;color:var(--text3);margin-top:6px;display:flex;align-items:center;gap:4px}
+.card-date svg{width:11px;height:11px;stroke:var(--text3);stroke-width:2;fill:none}
+.add-btn{width:100%;border:1px dashed var(--border2);background:transparent;border-radius:var(--radius);padding:8px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:4px;transition:background .15s,color .15s}
+.add-btn:hover{background:var(--surface);color:var(--text2)}
+.add-btn svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none}
+.empty{font-size:12px;color:var(--text3);text-align:center;padding:24px 0}
+
+/* modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:24px;width:380px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal h2{font-size:16px;font-weight:600}
+.close-btn{background:none;border:none;cursor:pointer;color:var(--text3);display:flex;padding:4px;border-radius:6px;transition:background .15s}
+.close-btn:hover{background:var(--surface2)}
+.close-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
+.field{margin-bottom:14px}
+.field label{font-size:12px;font-weight:500;color:var(--text2);display:block;margin-bottom:5px}
+.field input,.field select{font-family:'DM Sans',sans-serif;font-size:13px;width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;color:var(--text);outline:none;transition:border .15s}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.modal-actions{display:flex;gap:8px;margin-top:20px;justify-content:flex-end}
+.btn-ghost{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:8px 16px;background:transparent;border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;color:var(--text2);transition:background .15s}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-save{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:8px 16px;background:var(--text);color:#fff;border:none;border-radius:var(--radius);cursor:pointer;transition:opacity .15s}
+.btn-save:hover{opacity:.85}
+.btn-delete{font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 14px;background:transparent;border:1px solid #FFC0C0;border-radius:var(--radius);cursor:pointer;color:#B34015;transition:background .15s}
+.btn-delete:hover{background:#FFF0EB}
+
+@media(max-width:900px){.board{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.board{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+      </div>
+      <h1>Pipeline de Vendas</h1>
+    </div>
+    <div class="header-right">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="search" placeholder="Buscar lead..." oninput="render()">
+      </div>
+      <button class="btn-new" onclick="openModal()">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Novo lead
+      </button>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+  <div class="board" id="board"></div>
+</div>
+
+<!-- modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Novo lead</h2>
+      <button class="close-btn" onclick="closeModal()">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="field"><label>Nome do contato</label><input id="f-name" type="text" placeholder="Ex: Ana Lima"></div>
+    <div class="field"><label>Empresa</label><input id="f-company" type="text" placeholder="Ex: Acme Corp"></div>
+    <div class="field"><label>Valor estimado (R$)</label><input id="f-value" type="number" placeholder="0" min="0"></div>
+    <div class="field"><label>Temperatura</label>
+      <select id="f-tag">
+        <option value="hot">🔥 Quente</option>
+        <option value="warm" selected>🌤 Morno</option>
+        <option value="cold">❄️ Frio</option>
+      </select>
+    </div>
+    <div class="field"><label>Estágio</label>
+      <select id="f-stage">
+        <option value="0">Prospecção</option>
+        <option value="1">Qualificação</option>
+        <option value="2">Proposta</option>
+        <option value="3">Negociação</option>
+        <option value="4">Fechamento</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-delete" id="btn-del" onclick="deleteCard()" style="display:none">Excluir</button>
+      <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveCard()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLS = ["Prospecção","Qualificação","Proposta","Negociação","Fechamento"];
+let editId = null, dragId = null;
+
+let cards = [
+  {id:1,name:"Bruno Faria",company:"Tech SA",value:12000,tag:"hot",stage:0,date:"28/05"},
+  {id:2,name:"Carla Souza",company:"Retail Ltda",value:8500,tag:"warm",stage:0,date:"29/05"},
+  {id:3,name:"Diego Costa",company:"Finbank",value:32000,tag:"hot",stage:1,date:"27/05"},
+  {id:4,name:"Elisa Matos",company:"HealthCo",value:5000,tag:"cold",stage:1,date:"26/05"},
+  {id:5,name:"Felipe Neto",company:"Agro Brasil",value:18000,tag:"warm",stage:2,date:"25/05"},
+  {id:6,name:"Gabi Torres",company:"EduPlus",value:9000,tag:"cold",stage:2,date:"24/05"},
+  {id:7,name:"Hugo Alves",company:"LogiX",value:45000,tag:"hot",stage:3,date:"23/05"},
+  {id:8,name:"Iris Lima",company:"SoftDev",value:21000,tag:"warm",stage:4,date:"22/05"},
+];
+let nextId = 9;
+
+function fmt(v){return "R$ "+Number(v).toLocaleString("pt-BR")}
+function tagLabel(t){return t==="hot"?"Quente":t==="warm"?"Morno":"Frio"}
+function today(){const d=new Date();return d.getDate().toString().padStart(2,"0")+"/"+(d.getMonth()+1).toString().padStart(2,"0")}
+
+function render(){
+  const q = document.getElementById("search").value.toLowerCase();
+  const f = cards.filter(c=>c.name.toLowerCase().includes(q)||c.company.toLowerCase().includes(q));
+  const total = f.reduce((a,c)=>a+Number(c.value),0);
+  const won = f.filter(c=>c.stage===4).reduce((a,c)=>a+Number(c.value),0);
+  document.getElementById("stats").innerHTML=`
+    <div class="stat"><div class="stat-label">Total de leads</div><div class="stat-val">${f.length}</div></div>
+    <div class="stat"><div class="stat-label">Volume total</div><div class="stat-val">${fmt(total)}</div></div>
+    <div class="stat"><div class="stat-label">Em negociação</div><div class="stat-val">${f.filter(c=>c.stage===3).length}</div></div>
+    <div class="stat"><div class="stat-label">Fechamentos</div><div class="stat-val">${fmt(won)}</div></div>
+  `;
+  document.getElementById("board").innerHTML = COLS.map((col,ci)=>{
+    const cc = f.filter(c=>c.stage===ci);
+    const ch = cc.length ? cc.map(c=>`
+      <div class="card" draggable="true" data-id="${c.id}"
+        ondragstart="dragStart(event,${c.id})" onclick="openModal(${c.id})">
+        <div class="card-name">${c.name}</div>
+        <div class="card-company">
+          <svg viewBox="0 0 24 24"><path d="M3 21h18M3 7l9-4 9 4M4 7v14M20 7v14M8 21v-4a4 4 0 0 1 8 0v4"/></svg>
+          ${c.company}
+        </div>
+        <div class="card-footer">
+          <span class="card-value">${fmt(c.value)}</span>
+          <span class="tag tag-${c.tag}">${tagLabel(c.tag)}</span>
+        </div>
+        <div class="card-date">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          ${c.date}
+        </div>
+      </div>`).join("") : `<div class="empty">Sem leads nesta etapa</div>`;
+    return `<div class="col" data-col="${ci}"
+      ondragover="dragOver(event)" ondrop="drop(event,${ci})" ondragleave="dragLeave(event)">
+      <div class="col-header">
+        <span class="col-title">${col}</span>
+        <span class="col-count">${cc.length}</span>
+      </div>
+      ${ch}
+      <button class="add-btn" onclick="openModal(null,${ci})">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Adicionar lead
+      </button>
+    </div>`;
+  }).join("");
+}
+
+function dragStart(e,id){dragId=id;e.dataTransfer.effectAllowed="move"}
+function dragOver(e){e.preventDefault();e.currentTarget.classList.add("drag-over")}
+function dragLeave(e){e.currentTarget.classList.remove("drag-over")}
+function drop(e,col){
+  e.preventDefault();e.currentTarget.classList.remove("drag-over");
+  if(dragId==null)return;
+  const c=cards.find(x=>x.id===dragId);
+  if(c)c.stage=col;
+  dragId=null;render();
+}
+
+function openModal(id=null,stage=0){
+  editId=id;
+  document.getElementById("modal-title").textContent=id?"Editar lead":"Novo lead";
+  document.getElementById("btn-del").style.display=id?"inline-flex":"none";
+  if(id){
+    const c=cards.find(x=>x.id===id);
+    document.getElementById("f-name").value=c.name;
+    document.getElementById("f-company").value=c.company;
+    document.getElementById("f-value").value=c.value;
+    document.getElementById("f-tag").value=c.tag;
+    document.getElementById("f-stage").value=c.stage;
+  } else {
+    document.getElementById("f-name").value="";
+    document.getElementById("f-company").value="";
+    document.getElementById("f-value").value="";
+    document.getElementById("f-tag").value="warm";
+    document.getElementById("f-stage").value=stage;
+  }
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal(){document.getElementById("modal").classList.remove("open");editId=null}
+const WEBHOOK_URL = "https://n8n-n8n-start.ucjgzy.easypanel.host/webhook/TEST-CRM";
+
+async function triggerWebhook(card){
+  try{
+    await fetch(WEBHOOK_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        evento:"lead_frio",
+        id:card.id,
+        nome:card.name,
+        empresa:card.company,
+        valor:card.value,
+        estagio:COLS[card.stage],
+        data:card.date,
+        timestamp:new Date().toISOString()
+      })
+    });
+    showToast("Webhook disparado para lead frio: "+card.name);
+  } catch(e){
+    showToast("Erro ao disparar webhook: "+e.message, true);
+  }
+}
+
+function showToast(msg, error=false){
+  let t=document.getElementById("toast");
+  if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t);
+    t.style.cssText="position:fixed;bottom:24px;right:24px;z-index:999;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:10px 16px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.15);transition:opacity .3s;pointer-events:none";}
+  t.textContent=msg;
+  t.style.background=error?"#FFF0EB":"#1A1916";
+  t.style.color=error?"#B34015":"#fff";
+  t.style.opacity="1";
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>{t.style.opacity="0"},3500);
+}
+
+function saveCard(){
+  const name=document.getElementById("f-name").value.trim();
+  if(!name)return;
+  const company=document.getElementById("f-company").value.trim();
+  const value=Number(document.getElementById("f-value").value)||0;
+  const tag=document.getElementById("f-tag").value;
+  const stage=Number(document.getElementById("f-stage").value);
+  let card;
+  if(editId){
+    card=cards.find(x=>x.id===editId);
+    const wasNotCold = card.tag !== "cold";
+    Object.assign(card,{name,company,value,tag,stage});
+    if(tag==="cold" && wasNotCold) triggerWebhook(card);
+  } else {
+    card={id:nextId++,name,company,value,tag,stage,date:today()};
+    cards.push(card);
+    if(tag==="cold") triggerWebhook(card);
+  }
+  closeModal();render();
+}
+function deleteCard(){
+  if(!editId)return;
+  cards=cards.filter(x=>x.id!==editId);
+  closeModal();render();
+}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target===document.getElementById("modal"))closeModal()});
+render();
+</script>
+</body>
+</html>
